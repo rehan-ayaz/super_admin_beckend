@@ -1,0 +1,39 @@
+{
+  "name": "contentflow-super-admin-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "tsx --test tests/*.test.ts",
+    "migrate": "tsx src/scripts/migrate.ts",
+    "bootstrap": "tsx src/scripts/bootstrap.ts",
+    "backup": "tsx src/scripts/backup.ts",
+    "viewer:create": "tsx src/scripts/viewer.ts",
+    "auth:recover": "tsx src/scripts/admin-password-recovery.ts",
+    "demo:seed": "tsx src/scripts/seed-demo.ts",
+    "demo:seed:postgres": "tsx src/scripts/seed-postgres.ts"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.5",
+    "@fastify/cors": "10.1.0",
+    "@fastify/helmet": "13.2.1",
+    "@fastify/rate-limit": "10.3.0",
+    "fastify": "5.12.8",
+    "nodemailer": "10.6.7",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

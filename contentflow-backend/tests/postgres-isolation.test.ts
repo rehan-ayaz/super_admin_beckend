@@ -1,0 +1,8 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import pg from 'pg';import {Registry} from '../src/database/connection.js';import {loadPgConfig,identities} from '../src/database/postgres.js';import {PgWebsiteRepository} from '../src/modules/websites/website.repository.js';import {resolveDemo} from '../src/modules/websites/demo-fixtures.js';import {demoKeySchema} from '../src/types/website.js';
+const runtime=process.env.CF_DEMO_PG_CONFIG,registryPath=process.env.SUPER_ADMIN_DB_PATH;
+test('real dedicated PostgreSQL: both independent databases preserve demo content; cross-database login and writes denied',{skip:!runtime||!registryPath},async()=>{
+ const cfg=loadPgConfig(runtime!),r=new Registry(registryPath!),repo=new PgWebsiteRepository(r,runtime!);
+ try{for(const key of demoKeySchema.options){const content=await repo.resolve(key),before=resolveDemo(r,registryPath!,key);assert.deepEqual(JSON.parse(JSON.stringify(content)),JSON.parse(JSON.stringify(before)));const current=cfg.sites[key],other=key==='example-blog'?'tech-journal':'example-blog';const denied=new pg.Client({host:cfg.host,port:cfg.port,...current,database:identities[other].database});try{await assert.rejects(denied.connect())}finally{await denied.end().catch(()=>{})}
+ const reader=new pg.Client({host:cfg.host,port:cfg.port,...current});await reader.connect();try{await assert.rejects(reader.query("UPDATE settings SET value=value WHERE false"));await assert.rejects(reader.query('SELECT * FROM users'));const db=await reader.query('SELECT current_database() AS db');assert.equal(db.rows[0].db,identities[key].database)}finally{await reader.end()}
+ }assert.ok((await repo.list()).every(x=>x.fixture_status==='verified_postgresql'))}finally{await repo.close();r.close()}
+});

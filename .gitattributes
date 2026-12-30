@@ -1,0 +1,4 @@
+contentflow-backend/src/database/migrations/*.sql text eol=lf
+contentflow-backend/src/database/demo-migrations/*.sql text eol=lf
+contentflow-backend/src/database/postgres-migrations/*.sql text eol=lf
+contentflow-backend/src/database/registry-postgres/*.sql text eol=lf

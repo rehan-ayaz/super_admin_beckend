@@ -1,0 +1,4 @@
+import { randomUUID } from 'node:crypto';import { z } from 'zod';import { openRegistry,now } from '../database/connection.js';import { config } from '../config/environment.js';import { hashPassword } from '../security/crypto.js';
+const email=z.email().max(254).parse(process.env.SUPER_ADMIN_BOOTSTRAP_EMAIL).toLowerCase();
+const password=z.string().min(16).max(128).parse(process.env.SUPER_ADMIN_BOOTSTRAP_PASSWORD);
+const r=openRegistry(config());try{r.assertReady();const hash=await hashPassword(password);r.tx(()=>{if(r.one("SELECT id FROM accounts WHERE role='super_admin'"))throw new Error('Super Admin already initialized');const id=randomUUID();r.run("INSERT INTO accounts VALUES(?,?,?,'super_admin','active',?)",id,email,hash,now());r.audit(id,'admin.bootstrap',id);});console.log('Super Admin created. Remove temporary bootstrap variables.');}finally{r.close();}

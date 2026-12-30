@@ -1,0 +1,2 @@
+import {openRegistry} from '../database/connection.js';import {config} from '../config/environment.js';import {seedDemoSites} from '../modules/websites/demo-fixtures.js';
+const c=config(),r=openRegistry(c);try{r.assertReady();const actor=r.one("SELECT id FROM accounts WHERE role='super_admin' AND status='active'");if(!actor)throw Error('Initialize Super Admin first');seedDemoSites(r,c.path,String(actor.id));console.log('Registered two local demo websites and initialized verified SQLite fixtures.');}finally{r.close();}

@@ -1,0 +1,16 @@
+CREATE TABLE accounts(id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT, role TEXT NOT NULL CHECK(role IN ('super_admin','owner','viewer')), status TEXT NOT NULL CHECK(status IN ('active','invited','disabled')), created_at TEXT NOT NULL);
+CREATE TABLE sessions(token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL, csrf_hash TEXT NOT NULL);
+CREATE INDEX sessions_expiry ON sessions(expires_at);
+CREATE TABLE websites(id TEXT PRIMARY KEY, name TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, status TEXT NOT NULL CHECK(status IN ('pending','active','inactive','failed')), owner_id TEXT NOT NULL REFERENCES accounts(id), created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE domains(id TEXT PRIMARY KEY, website_id TEXT NOT NULL REFERENCES websites(id), hostname TEXT UNIQUE COLLATE NOCASE, status TEXT NOT NULL CHECK(status IN ('not_configured','unverified','verified')), created_at TEXT NOT NULL);
+CREATE TABLE databases(id TEXT PRIMARY KEY, website_id TEXT NOT NULL UNIQUE REFERENCES websites(id), provider TEXT NOT NULL, reference TEXT, status TEXT NOT NULL CHECK(status IN ('not_configured','pending','ready','failed')), created_at TEXT NOT NULL);
+CREATE TABLE provisioning_jobs(id TEXT PRIMARY KEY, website_id TEXT NOT NULL UNIQUE REFERENCES websites(id), request_key TEXT NOT NULL UNIQUE, request_hash TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('queued','running','awaiting_infrastructure','failed','completed')), step TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, retryable INTEGER NOT NULL DEFAULT 0, error_code TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE website_config(website_id TEXT PRIMARY KEY REFERENCES websites(id), config_json TEXT NOT NULL, demo_json TEXT NOT NULL);
+CREATE TABLE invitations(id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id), digest TEXT NOT NULL UNIQUE, expires_at INTEGER NOT NULL, used_at TEXT);
+CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE audit_logs(id TEXT PRIMARY KEY, actor_id TEXT REFERENCES accounts(id), action TEXT NOT NULL, target TEXT, outcome TEXT NOT NULL CHECK(outcome IN ('success','failure')), detail TEXT, created_at TEXT NOT NULL);
+CREATE INDEX audit_created_idx ON audit_logs(created_at DESC);
+CREATE TABLE errors(id TEXT PRIMARY KEY, request_id TEXT NOT NULL, code TEXT NOT NULL, route TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE INDEX errors_created_idx ON errors(created_at DESC);
+CREATE TABLE rate_windows(key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at INTEGER NOT NULL);
+INSERT INTO settings VALUES ('platformName','ContentFlow'), ('demoContent','true');
